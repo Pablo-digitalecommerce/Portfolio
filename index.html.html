@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pablo Morales — Ecommerce Manager</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050810;
+    --bg2: #0b1120;
+    --accent: #00e5ff;
+    --accent2: #7c3aff;
+    --accent3: #ff6b35;
+    --text: #e8edf8;
+    --text2: #8b95b0;
+    --card: rgba(255,255,255,0.04);
+    --border: rgba(255,255,255,0.08);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    position: fixed;
+    width: 10px; height: 10px;
+    background: var(--accent);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.1s;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--accent);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transition: transform 0.18s ease, width 0.2s, height 0.2s, opacity 0.2s;
+    opacity: 0.5;
+  }
+  body:hover .cursor-ring { opacity: 1; }
+
+  /* Grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.3;
+  }
+
+  /* Grid bg */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 60px;
+    background: rgba(5,8,16,0.7);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    animation: fadeDown 0.8s ease both;
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.1rem;
+    letter-spacing: 0.05em;
+    color: var(--text);
+  }
+  .nav-logo span { color: var(--accent); }
+  .nav-links {
+    display: flex;
+    gap: 32px;
+    list-style: none;
+  }
+  .nav-links a {
+    font-size: 0.82rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text2);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: 120px 60px 80px;
+    z-index: 1;
+    overflow: hidden;
+  }
+  .hero-bg-glow {
+    position: absolute;
+    width: 800px; height: 800px;
+    background: radial-gradient(circle, rgba(0,229,255,0.07) 0%, transparent 70%);
+    top: -200px; right: -200px;
+    pointer-events: none;
+    animation: pulse 8s ease-in-out infinite;
+  }
+  .hero-bg-glow2 {
+    position: absolute;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(124,58,255,0.06) 0%, transparent 70%);
+    bottom: -100px; left: 0;
+    pointer-events: none;
+    animation: pulse 10s ease-in-out infinite reverse;
+  }
+  .hero-content {
+    max-width: 900px;
+    z-index: 1;
+  }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px;
+    border: 1px solid rgba(0,229,255,0.3);
+    border-radius: 100px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 32px;
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+  .hero-badge::before {
+    content: '';
+    width: 7px; height: 7px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: blink 1.5s ease-in-out infinite;
+  }
+  .hero-name {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(3.5rem, 8vw, 7rem);
+    font-weight: 800;
+    line-height: 0.92;
+    letter-spacing: -0.03em;
+    margin-bottom: 28px;
+    animation: fadeUp 0.8s 0.35s ease both;
+  }
+  .hero-name em {
+    display: block;
+    font-style: normal;
+    -webkit-text-stroke: 1.5px var(--accent);
+    color: transparent;
+  }
+  .hero-title {
+    font-size: 1.1rem;
+    color: var(--text2);
+    font-weight: 300;
+    max-width: 520px;
+    line-height: 1.7;
+    margin-bottom: 48px;
+    animation: fadeUp 0.8s 0.5s ease both;
+  }
+  .hero-ctas {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    animation: fadeUp 0.8s 0.65s ease both;
+  }
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 28px;
+    background: var(--accent);
+    color: #050810;
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-radius: 4px;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px rgba(0,229,255,0.3);
+  }
+  .btn-outline {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 28px;
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-weight: 500;
+    font-size: 0.85rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-radius: 4px;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .btn-outline:hover {
+    border-color: var(--accent);
+    background: rgba(0,229,255,0.04);
+  }
+
+  /* Hero stats */
+  .hero-stats {
+    display: flex;
+    gap: 48px;
+    margin-top: 64px;
+    padding-top: 48px;
+    border-top: 1px solid var(--border);
+    animation: fadeUp 0.8s 0.8s ease both;
+  }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.4rem;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 0.78rem;
+    color: var(--text2);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+
+  /* ── SECTIONS ── */
+  section {
+    position: relative;
+    z-index: 1;
+    padding: 100px 60px;
+  }
+  .section-tag {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-tag::before {
+    content: '';
+    width: 28px; height: 1px;
+    background: var(--accent);
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 60px;
+  }
+
+  /* ── EXPERIENCE ── */
+  .experience-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .exp-item {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 40px;
+    padding: 40px 0;
+    border-top: 1px solid var(--border);
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .exp-item.visible { opacity: 1; transform: translateY(0); }
+  .exp-item:last-child { border-bottom: 1px solid var(--border); }
+
+  .exp-meta {
+    padding-top: 4px;
+  }
+  .exp-company-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .company-logo {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    object-fit: contain;
+    background: rgba(255,255,255,0.06);
+    padding: 4px;
+    flex-shrink: 0;
+  }
+  .company-logo-placeholder {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    background: rgba(0,229,255,0.1);
+    border: 1px solid rgba(0,229,255,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.05em;
+    flex-shrink: 0;
+  }
+  .exp-company {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--text);
+  }
+  .exp-period {
+    font-size: 0.75rem;
+    color: var(--text2);
+    letter-spacing: 0.04em;
+    margin-top: 4px;
+  }
+  .exp-role {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 16px;
+    line-height: 1.3;
+  }
+  .exp-desc {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .exp-desc li {
+    font-size: 0.88rem;
+    color: var(--text2);
+    line-height: 1.65;
+    padding-left: 16px;
+    position: relative;
+  }
+  .exp-desc li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-size: 0.75rem;
+    top: 2px;
+  }
+  .exp-highlight {
+    color: var(--text) !important;
+    font-weight: 500;
+  }
+
+  /* metric pill */
+  .metric-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    background: rgba(0,229,255,0.08);
+    border: 1px solid rgba(0,229,255,0.2);
+    border-radius: 100px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--accent);
+    margin-top: 12px;
+    margin-right: 6px;
+  }
+
+  /* ── SKILLS ── */
+  #skills { background: var(--bg2); }
+
+  .skills-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+  .skill-card {
+    padding: 24px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    transition: border-color 0.3s, transform 0.3s;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.5s ease, transform 0.5s ease, border-color 0.2s;
+  }
+  .skill-card.visible { opacity: 1; transform: translateY(0); }
+  .skill-card:hover {
+    border-color: rgba(0,229,255,0.3);
+    transform: translateY(-3px) !important;
+  }
+  .skill-cat {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin-bottom: 12px;
+  }
+  .skill-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+  .skill-bar {
+    height: 3px;
+    background: var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .skill-bar-fill {
+    height: 100%;
+    border-radius: 10px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    width: 0;
+    transition: width 1s ease;
+  }
+
+  /* ── TOOLS MARQUEE ── */
+  .tools-section {
+    padding: 60px 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .marquee-wrap {
+    display: flex;
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
+  }
+  .marquee-track {
+    display: flex;
+    gap: 0;
+    animation: marquee 28s linear infinite;
+    white-space: nowrap;
+  }
+  .tool-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    margin: 0 8px;
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--text2);
+    background: var(--card);
+    white-space: nowrap;
+  }
+  .tool-pill span {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0.5;
+  }
+
+  /* ── EDUCATION ── */
+  .edu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+  }
+  .edu-card {
+    padding: 28px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    transition: border-color 0.2s;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.5s ease, transform 0.5s ease, border-color 0.2s;
+  }
+  .edu-card.visible { opacity: 1; transform: translateY(0); }
+  .edu-card:hover { border-color: rgba(0,229,255,0.2); }
+  .edu-year {
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .edu-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+    line-height: 1.4;
+  }
+  .edu-inst {
+    font-size: 0.82rem;
+    color: var(--text2);
+  }
+  .edu-badge {
+    display: inline-block;
+    margin-top: 14px;
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    background: rgba(124,58,255,0.12);
+    color: #a78bfa;
+    border: 1px solid rgba(124,58,255,0.2);
+  }
+
+  /* ── CONTACT ── */
+  #contact {
+    background: var(--bg2);
+    text-align: center;
+  }
+  .contact-card {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 56px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .contact-card::before {
+    content: '';
+    position: absolute;
+    top: -60px; left: 50%;
+    transform: translateX(-50%);
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(0,229,255,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .contact-card h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    margin-bottom: 12px;
+  }
+  .contact-card p {
+    color: var(--text2);
+    margin-bottom: 36px;
+    font-size: 0.95rem;
+    line-height: 1.7;
+  }
+  .contact-links {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .contact-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 22px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.83rem;
+    font-weight: 500;
+    color: var(--text);
+    text-decoration: none;
+    transition: border-color 0.2s, background 0.2s, transform 0.2s;
+  }
+  .contact-link:hover {
+    border-color: var(--accent);
+    background: rgba(0,229,255,0.04);
+    transform: translateY(-2px);
+  }
+  .contact-link svg { width: 16px; height: 16px; }
+
+  /* ── FOOTER ── */
+  footer {
+    position: relative;
+    z-index: 1;
+    padding: 32px 60px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.78rem;
+    color: var(--text2);
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(28px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%       { opacity: 0.7; transform: scale(1.06); }
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0.3; }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+  @keyframes countUp {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  /* Counter animation */
+  .counter { display: inline-block; }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    .hero, section { padding-left: 24px; padding-right: 24px; }
+    .exp-item { grid-template-columns: 1fr; gap: 16px; }
+    .hero-stats { gap: 28px; flex-wrap: wrap; }
+    footer { flex-direction: column; gap: 8px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">PM<span>.</span></div>
+  <ul class="nav-links">
+    <li><a href="#experiencia">Experiencia</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#formacion">Formación</a></li>
+    <li><a href="#contact">Contacto</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg-glow"></div>
+  <div class="hero-bg-glow2"></div>
+  <div class="hero-content">
+    <div class="hero-badge">Disponible para nuevas oportunidades</div>
+    <h1 class="hero-name">
+      Pablo<br>
+      <em>Morales</em>
+    </h1>
+    <p class="hero-title">
+      Ecommerce Manager con +6 años liderando canales digitales y marketplaces. Especializado en crecimiento de ventas, CRO y análisis de KPIs.
+    </p>
+    <div class="hero-ctas">
+      <a href="https://www.linkedin.com/in/pablosebastianmorales-marketing-digital" target="_blank" class="btn-primary">
+        <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>
+        LinkedIn
+      </a>
+      <a href="mailto:recoveery@gmail.com" class="btn-outline">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        recoveery@gmail.com
+      </a>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <div class="stat-num"><span class="counter" data-target="6">0</span>+</div>
+        <div class="stat-label">Años de experiencia</div>
+      </div>
+      <div>
+        <div class="stat-num">$<span class="counter" data-target="65">0</span>M</div>
+        <div class="stat-label">Ingresos mensuales generados</div>
+      </div>
+      <div>
+        <div class="stat-num"><span class="counter" data-target="531">0</span>K</div>
+        <div class="stat-label">Sesiones escaladas</div>
+      </div>
+      <div>
+        <div class="stat-num"><span class="counter" data-target="3">0</span>x</div>
+        <div class="stat-label">Conversión incrementada</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TOOLS MARQUEE -->
+<div class="tools-section" style="position:relative;z-index:1;">
+  <div class="marquee-wrap">
+    <div class="marquee-track" id="marquee">
+      <!-- filled by JS -->
+    </div>
+  </div>
+</div>
+
+<!-- EXPERIENCE -->
+<section id="experiencia">
+  <div class="section-tag">Trayectoria</div>
+  <h2 class="section-title">Experiencia<br>Profesional</h2>
+
+  <div class="experience-grid">
+
+    <!-- Norauto -->
+    <div class="exp-item">
+      <div class="exp-meta">
+        <div class="exp-company-row">
+          <img class="company-logo" src="https://logo.clearbit.com/norauto.es" alt="Norauto" onerror="this.style.display='none';this.nextSibling.style.display='flex'">
+          <div class="company-logo-placeholder" style="display:none">NR</div>
+          <div class="exp-company">Norauto</div>
+        </div>
+        <div class="exp-period">Abril 2025 – Actualidad</div>
+      </div>
+      <div class="exp-body">
+        <div class="exp-role">Ecommerce Manager</div>
+        <ul class="exp-desc">
+          <li class="exp-highlight">Ingresos escalados de $19,6M → $65,6M mensuales en 5 meses.</li>
+          <li class="exp-highlight">Pedidos de 114 → 369 mensuales. Conversión de 0,11% → 0,32%.</li>
+          <li>Tráfico escalado a +531K sesiones mediante optimización de UX y estrategia comercial.</li>
+          <li>Lidero estrategia de marketing digital coordinando agencia de performance (Google Ads y Meta).</li>
+          <li>Gestiono agencia de desarrollo VTEX para evolutivos, mejoras de UX y soporte del sitio.</li>
+          <li>Lideré la migración de MercadoShops a VTEX.</li>
+          <li>Participé en el Proyecto Boutique — tienda B2E del grupo Stellantis.</li>
+        </ul>
+        <div>
+          <span class="metric-pill">↑ 234% ingresos</span>
+          <span class="metric-pill">↑ 224% pedidos</span>
+          <span class="metric-pill">↑ 191% conversión</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Green Computer -->
+    <div class="exp-item">
+      <div class="exp-meta">
+        <div class="exp-company-row">
+          <img class="company-logo" src="https://logo.clearbit.com/greencomputer.com.ar" alt="Green Computer" onerror="this.style.display='none';this.nextSibling.style.display='flex'">
+          <div class="company-logo-placeholder" style="display:none">GC</div>
+          <div class="exp-company">Green Computer</div>
+        </div>
+        <div class="exp-period">Jun 2024 – Mar 2025</div>
+      </div>
+      <div class="exp-body">
+        <div class="exp-role">Ecommerce Manager</div>
+        <ul class="exp-desc">
+          <li>Gestión de catálogo, UX del sitio y contenidos orientados a mejorar la conversión.</li>
+          <li>Desarrollo de landings en WordPress y optimización de procesos con ERP Odoo.</li>
+          <li>Administración de Mercado Libre y Mercado Shops, optimizando catálogo y estrategias comerciales.</li>
+          <li>Análisis de KPIs clave para la toma de decisiones y mejora de rentabilidad.</li>
+          <li>Coordinación de agencia de marketing para campañas publicitarias.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Weis -->
+    <div class="exp-item">
+      <div class="exp-meta">
+        <div class="exp-company-row">
+          <div class="company-logo-placeholder">WS</div>
+          <div class="exp-company">Weis</div>
+        </div>
+        <div class="exp-period">Mar 2024 – Jun 2024</div>
+      </div>
+      <div class="exp-body">
+        <div class="exp-role">Responsable de Ecommerce</div>
+        <ul class="exp-desc">
+          <li>Gestión de 3 tiendas online en Shopify y Tienda Nube, optimizando catálogo, UX y contenidos.</li>
+          <li>Estrategias de crecimiento en Mercado Libre mejorando conversión y performance comercial.</li>
+          <li>Análisis de KPIs y supervisión de agencia de marketing.</li>
+          <li>Gestión de contenido visual y promociones para mejorar la experiencia de compra.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Infracommerce -->
+    <div class="exp-item">
+      <div class="exp-meta">
+        <div class="exp-company-row">
+          <img class="company-logo" src="https://logo.clearbit.com/infracommerce.com.br" alt="Infracommerce" onerror="this.style.display='none';this.nextSibling.style.display='flex'">
+          <div class="company-logo-placeholder" style="display:none">IC</div>
+          <div class="exp-company">Infracommerce Latam</div>
+        </div>
+        <div class="exp-period">Abr 2023 – Mar 2024</div>
+      </div>
+      <div class="exp-body">
+        <div class="exp-role">Analista de Ecommerce <span style="color:var(--text2);font-weight:400;font-size:0.9rem">/ Topper</span></div>
+        <ul class="exp-desc">
+          <li>Configuración y ejecución de promociones comerciales en VTEX.</li>
+          <li>Optimización de catálogo, espacios de comunicación y buscadores internos.</li>
+          <li>Coordinación con diseño y marca para implementación de piezas visuales.</li>
+          <li>Articulación con equipos de logística, e-marketing y diseño.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- VNL Disc -->
+    <div class="exp-item">
+      <div class="exp-meta">
+        <div class="exp-company-row">
+          <div class="company-logo-placeholder">VNL</div>
+          <div class="exp-company">VNL Disc</div>
+        </div>
+        <div class="exp-period">Mar 2020 – Mar 2023</div>
+      </div>
+      <div class="exp-body">
+        <div class="exp-role">Ecommerce Manager</div>
+        <ul class="exp-desc">
+          <li>Gestión de tienda online WooCommerce y CRM HubSpot.</li>
+          <li>Administración de ventas en Mercado Libre y eBay, incluyendo operaciones y envíos internacionales.</li>
+          <li>Diseño y optimización de sitios WordPress mejorando UX y performance.</li>
+          <li>Campañas de Email Marketing, Meta Ads y Google Ads.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- OCA -->
+    <div class="exp-item">
+      <div class="exp-meta">
+        <div class="exp-company-row">
+          <img class="company-logo" src="https://logo.clearbit.com/oca.com.ar" alt="OCA" onerror="this.style.display='none';this.nextSibling.style.display='flex'">
+          <div class="company-logo-placeholder" style="display:none">OCA</div>
+          <div class="exp-company">OCA SRL</div>
+        </div>
+        <div class="exp-period">Jul 2016 – Mar 2020</div>
+      </div>
+      <div class="exp-body">
+        <div class="exp-role">Operador Ecommerce</div>
+        <ul class="exp-desc">
+          <li>Coordinación de expedición de envíos para operaciones de Mercado Libre.</li>
+          <li>Picking, armado de pedidos y documentación de envíos.</li>
+          <li>Gestión de remitos, rutas y seguimiento de entregas.</li>
+          <li>Administración de devoluciones y resolución de incidencias operativas.</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-tag">Capacidades</div>
+  <h2 class="section-title">Stack &<br>Competencias</h2>
+
+  <div class="skills-container" id="skillsGrid">
+    <!-- filled by JS -->
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section id="formacion" style="background:var(--bg);">
+  <div class="section-tag">Académico</div>
+  <h2 class="section-title">Formación &<br>Certificaciones</h2>
+  <div class="edu-grid" id="eduGrid">
+    <!-- filled by JS -->
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-card">
+    <h2>Hablemos 👋</h2>
+    <p>Listo para nuevos desafíos en ecommerce y marketplaces.<br>Burzaco, Buenos Aires · Argentina</p>
+    <div class="contact-links">
+      <a href="https://www.linkedin.com/in/pablosebastianmorales-marketing-digital" target="_blank" class="contact-link">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>
+        LinkedIn
+      </a>
+      <a href="mailto:recoveery@gmail.com" class="contact-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2 2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        Email
+      </a>
+      <a href="tel:+5491124935534" class="contact-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 8.63a19.79 19.79 0 01-3.07-8.68A2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.91a16 16 0 006.72 6.72l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+        11 2493-5534
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div>© 2025 Pablo Morales — Ecommerce Manager</div>
+  <div style="color:var(--text2)">Burzaco, Buenos Aires, Argentina</div>
+</footer>
+
+<script>
+// ── Cursor ──
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+(function animCursor() {
+  cursor.style.left = mx - 5 + 'px';
+  cursor.style.top = my - 5 + 'px';
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.left = rx - 18 + 'px';
+  ring.style.top = ry - 18 + 'px';
+  requestAnimationFrame(animCursor);
+})();
+
+// ── Marquee ──
+const tools = [
+  'VTEX','Shopify','Tienda Nube','WooCommerce','MercadoLibre','Mercado Shops',
+  'Meta Ads','Google Ads','SEO','Google Analytics','Hotjar','Odoo',
+  'WordPress','Semrush','Mailchimp','HubSpot','Figma','Excel'
+];
+const track = document.getElementById('marquee');
+const pills = [...tools, ...tools].map(t =>
+  `<div class="tool-pill"><span></span>${t}</div>`
+).join('');
+track.innerHTML = pills + pills;
+
+// ── Skills ──
+const skillsData = [
+  { cat: 'Plataformas', name: 'VTEX / Shopify / Tienda Nube', pct: 95 },
+  { cat: 'Marketplaces', name: 'MercadoLibre / Mercado Shops', pct: 98 },
+  { cat: 'Performance', name: 'Meta Ads / Google Ads', pct: 88 },
+  { cat: 'Analítica', name: 'Google Analytics / KPIs', pct: 90 },
+  { cat: 'Optimización', name: 'SEO / CRO / UX', pct: 87 },
+  { cat: 'Herramientas', name: 'Odoo ERP / HubSpot', pct: 80 },
+  { cat: 'Diseño', name: 'Figma / WordPress', pct: 75 },
+  { cat: 'Datos', name: 'Excel / Análisis de datos', pct: 85 },
+];
+const grid = document.getElementById('skillsGrid');
+skillsData.forEach((s, i) => {
+  grid.innerHTML += `
+    <div class="skill-card" style="transition-delay:${i * 60}ms">
+      <div class="skill-cat">${s.cat}</div>
+      <div class="skill-name">${s.name}</div>
+      <div class="skill-bar"><div class="skill-bar-fill" data-pct="${s.pct}"></div></div>
+    </div>`;
+});
+
+// ── Education ──
+const eduData = [
+  { year: '2024 – Actual', title: 'Tecnicatura en Comercio Electrónico y Marketing', inst: 'UTN', badge: 'En curso' },
+  { year: '2023', title: 'Tecnicatura en Marketing y Publicidad', inst: 'Universidad Siglo 21', badge: 'Completado' },
+  { year: '2025', title: 'Product Manager', inst: 'Coderhouse', badge: 'Certificado' },
+  { year: '2024', title: 'Programa Ejecutivo de Retail eCommerce', inst: 'Ecommerce Institute', badge: 'Certificado' },
+  { year: '2024', title: 'Marketplace Manager en Mercado Libre', inst: 'Milbrands Digital Business Institute', badge: 'Certificado' },
+  { year: '2024', title: 'Diseño UX/UI', inst: 'Coderhouse', badge: 'Certificado' },
+  { year: '2023', title: 'Diplomatura en Growth Hacking', inst: 'Universidad Siglo 21', badge: 'Certificado' },
+  { year: '2023', title: 'Ecommerce Manager', inst: 'Coderhouse', badge: 'Certificado' },
+];
+const eduGrid = document.getElementById('eduGrid');
+eduData.forEach((e, i) => {
+  eduGrid.innerHTML += `
+    <div class="edu-card" style="transition-delay:${i * 60}ms">
+      <div class="edu-year">${e.year}</div>
+      <div class="edu-title">${e.title}</div>
+      <div class="edu-inst">${e.inst}</div>
+      <span class="edu-badge">${e.badge}</span>
+    </div>`;
+});
+
+// ── Intersection Observer ──
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      // Animate skill bars
+      const bars = entry.target.querySelectorAll('.skill-bar-fill');
+      bars.forEach(b => { b.style.width = b.dataset.pct + '%'; });
+    }
+  });
+}, { threshold: 0.12 });
+
+document.querySelectorAll('.exp-item, .skill-card, .edu-card').forEach(el => observer.observe(el));
+
+// ── Counter animation ──
+const counterObserver = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const el = entry.target;
+      const target = +el.dataset.target;
+      let current = 0;
+      const step = Math.ceil(target / 40);
+      const timer = setInterval(() => {
+        current += step;
+        if (current >= target) { el.textContent = target; clearInterval(timer); }
+        else el.textContent = current;
+      }, 30);
+      counterObserver.unobserve(el);
+    }
+  });
+}, { threshold: 0.5 });
+document.querySelectorAll('.counter').forEach(el => counterObserver.observe(el));
+</script>
+</body>
+</html>
